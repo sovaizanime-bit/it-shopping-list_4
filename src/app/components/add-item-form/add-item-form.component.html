@@ -1,0 +1,31 @@
+<div class="add-form">
+  <h2>Добавить новый товар</h2>
+
+  <div class="form-row">
+    <select [(ngModel)]="selectedCategory" class="category-select">
+      <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+    </select>
+
+    <input
+      type="text"
+      [(ngModel)]="newItemName"
+      placeholder="Например: AMD Ryzen 5 7600X"
+      (keyup.enter)="onAddItem()"
+      class="item-input"
+    >
+
+    <button (click)="onAddItem()" class="add-btn">
+      ➕ Добавить
+    </button>
+  </div>
+
+  <div class="search-row">
+    <input
+      type="text"
+      [(ngModel)]="searchQuery"
+      (input)="onSearchChange()"
+      placeholder="🔍 Поиск товара..."
+      class="search-input"
+    >
+  </div>
+</div>

@@ -1,0 +1,40 @@
+<div class="stats-filters">
+  <div class="stats">
+    <div class="stat-item">
+      <span class="stat-label">Всего:</span>
+      <span class="stat-value">{{ total }}</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">Куплено:</span>
+      <span class="stat-value purchased">{{ purchased }}</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">Осталось:</span>
+      <span class="stat-value active">{{ active }}</span>
+    </div>
+  </div>
+  
+  <div class="filters">
+    <button 
+      (click)="onFilterChange('all')"
+      [class.active]="currentFilter === 'all'"
+      class="filter-btn"
+    >
+      Все
+    </button>
+    <button 
+      (click)="onFilterChange('active')"
+      [class.active]="currentFilter === 'active'"
+      class="filter-btn"
+    >
+      Активные
+    </button>
+    <button 
+      (click)="onFilterChange('purchased')"
+      [class.active]="currentFilter === 'purchased'"
+      class="filter-btn"
+    >
+      Купленные
+    </button>
+  </div>
+</div>

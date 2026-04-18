@@ -1,0 +1,31 @@
+<div class="item-list-container">
+  <h2>Список товаров</h2>
+
+  <div *ngIf="items.length === 0" class="empty-list">
+    <p>Список покупок пуст. Добавьте первый товар!</p>
+  </div>
+
+  <ul class="item-list">
+    <li *ngFor="let item of items" [class.purchased]="item.isPurchased">
+      <div class="item-content">
+        <input
+          type="checkbox"
+          [checked]="item.isPurchased"
+          (change)="onToggle(item.id)"
+          class="item-checkbox"
+        >
+        <div class="item-info">
+          <span class="item-category">{{ item.category }}:</span>
+          <span class="item-name">{{ item.name }}</span>
+        </div>
+        <button
+          class="delete-btn"
+          (click)="onDelete(item.id)"
+          title="Удалить"
+        >
+          🗑️
+        </button>
+      </div>
+    </li>
+  </ul>
+</div>

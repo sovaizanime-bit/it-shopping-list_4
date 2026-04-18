@@ -1,0 +1,239 @@
+<div class="app-container">
+  <header class="header">
+    <div class="logo">
+      <h1>🛒 IT Shopping List</h1>
+      <p>Список покупок вычислительной техники</p>
+    </div>
+
+    <div class="header-actions">
+      <button
+        class="view-btn"
+        [class.active]="viewMode === 'list'"
+        (click)="switchView('list')">
+        📋 Все товары
+      </button>
+      <button
+        class="view-btn cart-btn"
+        [class.active]="viewMode === 'cart'"
+        (click)="switchView('cart')">
+        🛒 Корзина
+        <span *ngIf="getCartCount() > 0" class="cart-count">{{ getCartCount() }}</span>
+        <span *ngIf="getCartTotal() > 0" class="cart-total">{{ getCartTotal() | currency:'RUB':'symbol':'1.0-0' }}</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <!-- Форма добавления товара -->
+      <div class="add-form" *ngIf="viewMode === 'list'">
+        <h2>Добавить новый товар</h2>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Категория:</label>
+            <select [(ngModel)]="selectedCategory" class="category-select">
+              <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Название товара:</label>
+            <input
+              type="text"
+              [(ngModel)]="newItemName"
+              placeholder="Например: AMD Ryzen 5 7600X"
+              class="item-input"
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Цена (₽):</label>
+            <input
+              type="number"
+              [(ngModel)]="newItemPrice"
+              min="0"
+              placeholder="0"
+              class="price-input"
+            >
+          </div>
+
+          <div class="form-group">
+            <label>URL изображения (опционально):</label>
+            <input
+              type="text"
+              [(ngModel)]="newItemImageUrl"
+              placeholder="https://example.com/image.jpg"
+              class="image-input"
+            >
+          </div>
+
+          <div class="form-group full-width">
+            <button (click)="onAddItem()" class="add-btn" [disabled]="!newItemName.trim()">
+              ➕ Добавить товар
+            </button>
+          </div>
+        </div>
+
+        <div class="search-row">
+          <input
+            type="text"
+            [(ngModel)]="searchQuery"
+            (input)="onSearchChanged(searchQuery)"
+            placeholder="🔍 Поиск товара по названию или категории..."
+            class="search-input"
+          >
+        </div>
+      </div>
+
+      <!-- Статистика и фильтры -->
+      <div class="stats-filters" *ngIf="viewMode === 'list'">
+        <div class="stats">
+          <div class="stat-item">
+            <span class="stat-label">Всего товаров:</span>
+            <span class="stat-value">{{ items.length }}</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">В корзине:</span>
+            <span class="stat-value cart">{{ getCartCount() }}</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Куплено:</span>
+            <span class="stat-value purchased">{{ getPurchasedCount() }}</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Общая стоимость:</span>
+            <span class="stat-value total">{{ getTotalCost() | currency:'RUB':'symbol':'1.0-0' }}</span>
+          </div>
+        </div>
+
+        <div class="filters">
+          <button
+            (click)="onFilterChanged('all')"
+            [class.active]="currentFilter === 'all'"
+            class="filter-btn"
+          >
+            Все товары
+          </button>
+          <button
+            (click)="onFilterChanged('active')"
+            [class.active]="currentFilter === 'active'"
+            class="filter-btn"
+          >
+            Активные
+          </button>
+          <button
+            (click)="onFilterChanged('purchased')"
+            [class.active]="currentFilter === 'purchased'"
+            class="filter-btn"
+          >
+            Купленные
+          </button>
+          <button
+            (click)="onFilterChanged('cart')"
+            [class.active]="currentFilter === 'cart'"
+            class="filter-btn cart-filter"
+          >
+            🛒 В корзине
+          </button>
+        </div>
+      </div>
+
+      <!-- Заголовок корзины -->
+      <div class="cart-header" *ngIf="viewMode === 'cart'">
+        <h2>🛒 Моя корзина</h2>
+        <div class="cart-summary">
+          <div class="summary-item">
+            <span>Товаров в корзине:</span>
+            <strong>{{ getCartCount() }}</strong>
+          </div>
+          <div class="summary-item">
+            <span>Общая стоимость:</span>
+            <strong class="total-price">{{ getCartTotal() | currency:'RUB':'symbol':'1.0-0' }}</strong>
+          </div>
+          <button
+            class="clear-cart-btn"
+            (click)="clearCart()"
+            [disabled]="!hasCartItems()">
+            🗑️ Очистить корзину
+          </button>
+        </div>
+      </div>
+
+      <!-- Список товаров -->
+      <div class="item-list-container">
+        <h2 *ngIf="viewMode === 'list'">Список товаров</h2>
+        <h2 *ngIf="viewMode === 'cart'">Товары в корзине</h2>
+
+        <div *ngIf="filteredItems.length === 0" class="empty-list">
+          <p *ngIf="viewMode === 'list'">Список покупок пуст. Добавьте первый товар!</p>
+          <p *ngIf="viewMode === 'cart'">Корзина пуста. Добавьте товары из списка!</p>
+        </div>
+
+        <div class="items-grid">
+          <div *ngFor="let item of filteredItems" class="item-card" [class.purchased]="item.isPurchased">
+            <!-- Изображение товара -->
+            <div class="item-image" [style.background-image]="'url(' + (item.imageUrl || 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=400') + ')'">
+              <div class="item-badges">
+                <span *ngIf="item.inCart" class="badge cart-badge">🛒 В корзине</span>
+                <span *ngIf="item.isPurchased" class="badge purchased-badge">✓ Куплено</span>
+              </div>
+            </div>
+
+            <div class="item-details">
+              <div class="item-category">{{ item.category }}</div>
+              <h3 class="item-name">{{ item.name }}</h3>
+
+              <div class="item-price">{{ item.price | currency:'RUB':'symbol':'1.0-0' }}</div>
+
+              <div class="item-actions">
+                <button
+                  class="cart-toggle-btn"
+                  [class.in-cart]="item.inCart"
+                  (click)="onCartToggle(item.id)"
+                  [title]="item.inCart ? 'Убрать из корзины' : 'Добавить в корзину'">
+                  {{ item.inCart ? '🗑️ Убрать' : '🛒 В корзину' }}
+                </button>
+
+                <div class="checkbox-group">
+                  <input
+                    type="checkbox"
+                    [checked]="item.isPurchased"
+                    (change)="onItemToggled(item.id)"
+                    id="purchased-{{item.id}}"
+                    class="item-checkbox"
+                  >
+                  <label for="purchased-{{item.id}}">Куплено</label>
+                </div>
+
+                <button
+                  class="delete-btn"
+                  (click)="onItemDeleted(item.id)"
+                  title="Удалить товар"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Кнопки действий -->
+      <div class="action-buttons" *ngIf="viewMode === 'list'">
+        <div class="clear-completed" *ngIf="hasPurchasedItems()">
+          <button (click)="clearCompleted()" class="clear-btn">
+            🗑️ Очистить купленные
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <p>© 2024 Веб-приложение "Список покупок вычислительной техники"</p>
+      <p>Разработано с использованием Angular • Общая стоимость: {{ getTotalCost() | currency:'RUB':'symbol':'1.0-0' }}</p>
+    </div>
+  </footer>
+</div>
